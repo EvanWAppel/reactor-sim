@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reactor accident simulator</title>
+<meta name="claude:search" content="Interactive simulator of five nuclear reactors and their accidents: Three Mile Island, Chernobyl, Fukushima, Windscale and SL-1. You run each plant normally, replay the accident step by step, take over the controls, and switch design fixes on. Cutaway plant drawings sit beside levers, gauges and charts on a control-room green page. Also a lesson on human error, engineering flaws and responsible design.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#c3d9ca,#0f1f1a);--panel:light-dark(#eef4e8,#1a2f28);--sunk:light-dark(#dbe8da,#142620);--ink:light-dark(#10221c,#e6efe4);--soft:light-dark(#3d564b,#a9c0b3);--line:light-dark(#9dbaa8,#35524737);--rule:light-dark(#a3bfae,#33504a);--red:light-dark(#b8231a,#ff7a66);--redbg:light-dark(#b8231a,#c9382a);--good:light-dark(#1d6b48,#7fd3a5);--stage:#12302a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,42px)}h2{font-size:clamp(28px,3.4vw,38px)}h3{font-size:21px;line-height:1.2}p{margin:0;max-width:68ch}
+.band{padding-inline:max(16px,calc((100vw - 1320px)/2),2.4vw)}
+header{padding-block:20px 14px;display:grid;gap:6px}header p{color:var(--soft)}
+.scroll{overflow-x:auto}
+nav{display:flex;gap:4px}nav a{flex:1 0 auto;min-height:56px;padding:8px 16px;text-decoration:none;color:var(--ink);background:var(--sunk);border-radius:8px 8px 0 0;font-weight:600;line-height:1.25}nav a span{display:block;font-weight:400;font-size:14px;color:var(--soft)}nav a[aria-current]{background:var(--panel);box-shadow:inset 0 4px var(--redbg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{background:var(--panel)}#sim{padding-block:18px 28px;display:grid;gap:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 16px/1.2 Barlow,sans-serif;min-height:44px;padding:8px 14px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}button:hover{background:var(--sunk)}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel)}button.hot{background:var(--redbg);border-color:var(--redbg);color:#fff}button.hot:hover{filter:brightness(1.12)}button:disabled{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(300px,1fr);gap:18px;align-items:start}
+.stage{background:var(--stage);color:#e4efe6;border-radius:10px;overflow:hidden}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding:12px 16px 4px}
+#clock{font:700 26px/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}#verdict{font-weight:600;padding:5px 12px;border-radius:5px;background:#2a5448}#verdict[data-l="1"]{background:#e8d9a0;color:#1b2a22}#verdict[data-l="2"]{background:#f0a13c;color:#1b2a22}#verdict[data-l="3"],#verdict[data-l="4"]{background:#d63a28;color:#fff}
+#say{padding:12px 16px 16px;min-height:118px;border-top:1px solid #ffffff22;font-size:17px}#say p{max-width:74ch}
+#art svg{display:block;width:100%;height:auto}#art{position:relative}
+#veil{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#12302a;gap:6px}#veil[hidden]{display:none}#veil p{color:#b4cbbf}
+svg text{font:500 15px Barlow,sans-serif;fill:#dbe9df}svg text.dim{fill:#9dbcae}svg .live{font-weight:600;fill:#fff}
+.dome{fill:#1c4239;stroke:#7fa595;stroke-width:7}.hall{fill:#1c4239;stroke:#587f70;stroke-width:3}.solid{fill:#1f463c}.ground{fill:#0b1f1a}.mass{fill:#3b6356}.base{fill:#17382f;stroke:#587f70;stroke-width:2}
+.vessel{fill:#0e2722;stroke:#a9c6b8;stroke-width:4}.dry{fill:#17382f;stroke:#7fa595;stroke-width:5}.water{fill:#3b9cc7}.water2{fill:#2c7396}.vapor{fill:#cfe0dc;opacity:.28}
+.pipe{fill:none;stroke:#0b1f1a;stroke-width:14;stroke-linejoin:round}.flow{fill:none;stroke-width:8;stroke-dasharray:14 10;stroke-linejoin:round}.thin{stroke-width:9}.flow.thin{stroke-width:5;stroke-dasharray:9 7}
+.cool{stroke:#4aa9d2}.warm{stroke:#e98a5a}.vap{stroke:#dbe9e6}.bub{fill:#eaf6f4}.rod{fill:#efe6c4}.dimrod{opacity:.55}.tip{fill:#111;stroke:#ff8a6a;stroke-width:1.5}.link{stroke:#8aa79a;stroke-width:2}.link2{fill:#a9c6b8}
+.valve{stroke:#0b1f1a;stroke-width:3}.ok .valve{fill:#7fd3a5}.bad .valve{fill:#ff5a36}.shut .valve{fill:#e8d9a0}.pump{fill:#2a5448;stroke:#a9c6b8;stroke-width:3}.blade{stroke:#e4efe6;stroke-width:4;stroke-linecap:round}
+.turb{fill:#8fb0a1}.tube{fill:none;stroke:#e98a5a;stroke-width:7}.graphite{fill:#2b2f2e;stroke:#6b7772;stroke-width:3}.chan{fill:#2c7396}#glow rect{fill:#ffcf6a}.lid{fill:#a9b9ae}.cloud{fill:#dfeae4}.dirty .cloud{fill:#8a7a5a}
+.sea{fill:#2c84ad}.wall{fill:#d9d3bd}.dash{stroke:#9dbcae;stroke-dasharray:5 6;fill:none}.idle .genb{fill:#8fb0a1}.on .genb{fill:#7fd3a5}.dead .genb{fill:#ff5a36}.filter{fill:#efe6c4}.tc{fill:#7fe0ff;stroke:#0b1f1a;stroke-width:1.5}
+.gravel{fill:#26483e}.floorl{stroke:#a9c6b8;stroke-width:4}.tick{stroke:#dbe9df;stroke-width:2;fill:none}.ruler{display:none}
+.gauges{width:100%;border-collapse:collapse;margin-top:2px}.gauges th,.gauges td{text-align:left;padding:7px 10px 7px 0;border-top:1px solid var(--rule);vertical-align:top;font-variant-numeric:tabular-nums}.gauges thead th{border:0;font-size:14px;color:var(--soft);font-weight:500;padding-top:0}.gauges tbody th{font-weight:500}.gauges tr.lie td{font-weight:600}.gauges tr.lie td:last-child{color:var(--red)}
+.box{display:grid;gap:10px}.ctl{display:grid;gap:12px}
+.lev label,.lev .lab{display:flex;justify-content:space-between;gap:10px;font-weight:600}.lev output{font-variant-numeric:tabular-nums;white-space:nowrap}.lev small,.fix small{color:var(--soft);font-size:14px;line-height:1.3;display:block}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--redbg);cursor:grab;display:block;touch-action:pan-y}
+.lev.tog{display:flex;justify-content:space-between;gap:10px;align-items:center}.lev.tog button{min-width:92px}
+.fix{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:6px 0;min-height:44px}.fix input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--good);flex:none}.fix b{font-weight:600;display:block;line-height:1.3}
+.sec{border-top:2px solid var(--ink);padding-top:12px}
+.low{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.tr{display:grid;gap:2px;margin-bottom:10px}.tr div{display:flex;justify-content:space-between;font-size:15px}.tr b{font-variant-numeric:tabular-nums}.tr svg{width:100%;height:58px;background:var(--sunk);border-radius:4px;display:block}.tr path{fill:none;stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}.tr line{stroke:var(--red);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}.tr em{font-style:normal;color:var(--red);font-size:14px}
+.bal{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:15px}.bal i{height:16px;background:var(--sunk);position:relative;border-radius:3px;display:block}.bal i::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.bal i u{position:absolute;top:0;bottom:0;border-radius:2px}.bal span:nth-child(3n){font-variant-numeric:tabular-nums;text-align:right;min-width:62px}
+small.note{color:var(--soft);font-size:14px;line-height:1.4}
+#log{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}#log li{padding:7px 0;border-top:1px solid var(--rule);font-size:15px;line-height:1.35}#log b{font-variant-numeric:tabular-nums;margin-right:6px}#log .bad{color:var(--red)}#log .good{color:var(--good)}
+.learn{background:var(--bg);padding-block:clamp(28px,4vw,52px);display:grid;gap:26px}
+.path{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}.path li{flex:1 1 170px;background:var(--stage);color:#e4efe6;padding:14px 26px 14px 18px;font-weight:600;line-height:1.25;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);display:flex;align-items:center}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}.three p{margin-top:6px}
+.chain{background:var(--panel);padding-block:clamp(28px,4vw,52px);display:grid;gap:18px}.chain ol{list-style:none;margin:0;padding:0}.chain li{display:grid;grid-template-columns:130px 128px minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid var(--rule)}.chain li>b{font-variant-numeric:tabular-nums}
+.tag{justify-self:start;align-self:start;padding:2px 10px;border-radius:4px;font-weight:600;font-size:15px}.people{background:light-dark(#f0c879,#7a5a1c)}.design{background:var(--redbg);color:#fff}.org{background:light-dark(#8fb7cb,#2f5d74)}
+.split{display:flex;gap:3px}.split span{padding:8px 12px;font-weight:600;white-space:nowrap;overflow:hidden}
+.lesson{background:var(--redbg);color:#fff;padding-block:clamp(30px,4vw,54px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}.lesson h2{font-size:clamp(30px,4.2vw,50px)}.lesson p{font-size:18px}
+.all{padding-block:clamp(30px,4vw,60px);display:grid;gap:24px}.all table{border-collapse:collapse;width:100%}.all th,.all td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--rule)}.all thead th{border:0}.all tbody td:first-child{font-weight:600;width:19%}
+footer{background:var(--stage);color:#dbe9df;padding-block:30px 44px;display:grid;grid-template-columns:1fr 1fr;gap:28px}footer a{color:#bfe3f2}footer ul{margin:8px 0 0;padding-left:18px}footer li{margin-block:4px}footer p{margin-top:8px}
+@media(max-width:980px){.low{grid-template-columns:1fr 1fr}.low>:last-child{grid-column:1/-1}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.three,.lesson,footer{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:1fr 1fr;gap:14px 22px}.ctl>.wide{grid-column:1/-1}}
+@media(max-width:600px){.low,.ctl{grid-template-columns:minmax(0,1fr)}#art svg{width:640px}#say{min-height:170px}.chain li{grid-template-columns:auto 1fr;gap:6px 12px}.chain li p{grid-column:1/-1}.split span{font-size:14px;padding:8px}nav a{padding:8px 12px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--rule)}.all .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.6em;width:auto}.all .stack tbody td:first-child{width:auto;padding:0 0 6px;font-size:18px}.stack td:not(:first-child)::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.6em;color:var(--soft)}}
+</style></head><body>
+<header class="band"><h1>Reactor accident simulator</h1><p>Run five reactors as they were meant to run. Then replay how each one failed, take over the controls, and see which design change would have saved it.</p></header>
+<div class="band scroll"><nav id="tabs" aria-label="Reactors"></nav></div>
+<main>
+<section id="sim" class="band" aria-label="Simulator">
+  <div class="bar" id="modes"></div>
+  <div class="grid">
+    <div class="box">
+      <div class="stage">
+        <div class="top"><span id="clock"></span><span id="verdict"></span>
+          <span class="bar"><button id="play" style="color:#e4efe6;border-color:#e4efe6;background:transparent">Pause</button><button id="speed" style="color:#e4efe6;border-color:#e4efe6;background:transparent" aria-label="Change speed">Speed 1×</button></span></div>
+        <div id="art" class="scroll"><div id="draw"></div><div id="veil" hidden><h3>You are in the control room</h3><p>You cannot see the reactor from here. Work from the gauges.</p></div></div>
+        <div id="say" aria-live="polite"></div>
+      </div>
+      <table class="gauges"><thead><tr><th></th><th>The control room sees</th><th id="realh">What is really happening</th></tr></thead><tbody id="gauges"></tbody></table>
+      <label class="fix"><input type="checkbox" id="blind"><span><b>Hide the truth</b><small>Show only what the operators could see</small></span></label>
+    </div>
+    <div class="ctl">
+      <h3 class="wide">Controls</h3><div id="levers" style="display:contents"></div>
+      <div class="bar wide" id="acts"></div>
+      <div class="sec wide"><h3>Design changes</h3><small class="note">Switch one on and the current run starts again with it.</small><div id="fixes"></div></div>
+    </div>
+  </div>
+  <div class="low">
+    <div class="box sec"><h3>Over time</h3><div id="trends"></div></div>
+    <div class="box sec" style="align-content:start"><h3 id="balt"></h3><div class="bal" id="bal"></div><small class="note" id="baln"></small><h3 style="margin-top:10px">Try this</h3><div class="box" id="tries"></div></div>
+    <div class="box sec" style="align-content:start"><h3>Event log</h3><ul id="log"></ul></div>
+  </div>
+</section>
+<section class="learn band"><h2>How it is meant to work</h2><ol class="path" id="path"></ol><div class="three" id="works"></div></section>
+<section class="chain band"><h2 id="ct"></h2><div class="split" id="split"></div><ol id="chain"></ol><p id="cost"></p></section>
+<section class="lesson band"><h2 id="lesson"></h2><p id="lessont"></p></section>
+</main>
+<section class="all band"><h2>Five machines, the same failures</h2><div class="scroll"><table class="stack" id="pat"></table></div>
+<h2>What to carry into your own designs</h2><div class="three" id="prin"></div></section>
+<footer class="band"><div><h3>How far to trust the models</h3><p>These are small teaching models, tuned so that each replay follows the published timeline. Directions, causes and rough timing are sound. Exact values are not, and some clock times inside the Windscale and Three Mile Island replays are approximate. In the SL-1 model the centre rod stands in for all five rods during normal running. Do not use any of this for engineering.</p></div>
+<div><h3>Sources</h3><ul id="src"></ul></div></footer>
+<script src="models.js"></script><script src="content.js"></script><script src="plants.js"></script><script src="engine.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), IDS = Object.keys(R), SPEEDS = [1, 3, 0.4];
+const put = (i, h) => { $(i).innerHTML = h; };
+let run, cur, fixes = {}, paused = false, sp = 0, last = 0, logN = -1, drag = null, stale = true, sayWas = '';
+const store = { get() { try { return JSON.parse(localStorage.getItem('reactor-sim') || '{}'); } catch { return {}; } }, set(v) { try { localStorage.setItem('reactor-sim', JSON.stringify(v)); } catch {} } };
+const q = id => $('draw').querySelector('#' + id);
+
+put('tabs', IDS.map(k => `<a href="#${R[k].slug}" data-k="${k}">${R[k].tab}<span>${R[k].kind}, ${R[k].year}</span></a>`).join(''));
+put('pat', `<thead><tr><th></th>${IDS.map(k => `<th>${R[k].tab}</th>`).join('')}</tr></thead><tbody>${PATTERNS.map(r => `<tr>${r.map((c, i) => `<td${i ? ` data-l="${R[IDS[i - 1]].tab}"` : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody>`);
+put('prin', PRINCIPLES.map(([a, b]) => `<div><h3>${a}</h3><p>${b}</p></div>`).join(''));
+put('src', SOURCES.map(([a, b]) => `<li><a href="${b}">${a}</a></li>`).join(''));
+
+function open(id, kind = 'normal') {
+  cur = id; const r = R[id]; fixes = {}; phase = {};
+  document.querySelectorAll('#tabs a').forEach(a => a.dataset.k === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  put('modes', `<button data-m="normal">Normal operation</button><button data-m="replay">${r.replay}</button><button data-m="key">${r.key.label}</button>`);
+  put('draw', `<svg viewBox="0 0 820 480" role="img" aria-label="Cutaway drawing of the ${r.kind.toLowerCase()} at ${r.tab}">${PLANTS[id].svg()}</svg>`);
+  put('levers', r.levers.map(l => l.toggle ? `<div class="lev tog"><span class="lab" id="l-${l.k}">${l.label}</span><button data-t="${l.k}" id="i-${l.k}" aria-describedby="l-${l.k}"></button></div>`
+    : `<div class="lev"><label for="i-${l.k}">${l.label}<output id="o-${l.k}"></output></label><input type="range" id="i-${l.k}" data-r="${l.k}" min="${l.min}" max="${l.max}" step="${l.step || 1}"><small>${l.hint}</small></div>`).join(''));
+  put('acts', r.acts.map(([k, t]) => `<button class="hot" data-a="${k}">${t}</button>`).join(''));
+  put('fixes', r.fixes.map(([k, a, b]) => `<label class="fix"><input type="checkbox" data-f="${k}" id="f-${k}"><span><b>${a}</b><small>${b}</small></span></label>`).join(''));
+  put('trends', r.trends.map((t, i) => `<div class="tr"><div><span>${t.label}</span><b id="tv${i}"></b></div><svg viewBox="0 0 400 58" preserveAspectRatio="none" aria-hidden="true">${t.mark != null ? `<line x1="0" x2="400" y1="${ty(t, t.mark)}" y2="${ty(t, t.mark)}"/>` : ''}<path id="tp${i}"/></svg>${t.markLabel ? `<em>Dashed line: ${t.markLabel}, ${t.fmt(t.mark)}</em>` : ''}</div>`).join(''));
+  $('balt').textContent = r.balance.title; $('baln').textContent = r.balance.note;
+  put('tries', r.tries.map((t, i) => `<button data-m="${i}" style="text-align:left">${t.label}</button>`).join(''));
+  put('path', r.path.map(p => `<li>${p}</li>`).join('')); put('works', r.works.map(([a, b]) => `<div><h3>${a}</h3><p>${b}</p></div>`).join(''));
+  const T = { design: 'Design', people: 'People', org: 'Organization' }, n = k => r.chain.filter(c => c[1] === k).length;
+  $('ct').textContent = `${r.tab}, ${r.year}: ${r.title.charAt(0).toLowerCase() + r.title.slice(1)}`;
+  put('split', ['design', 'org', 'people'].filter(n).map(k => `<span class="${k}" style="flex:${n(k)} 1 auto">${T[k]}, ${n(k)} of ${r.chain.length}</span>`).join(''));
+  put('chain', r.chain.map(([a, k, b]) => `<li><b>${a}</b><span class="tag ${k}">${T[k]}</span><p>${b}</p></li>`).join(''));
+  $('cost').textContent = r.cost; $('lesson').textContent = r.lesson; $('lessont').textContent = r.lessonText;
+  run = new Run(id, fixes); start(kind);
+}
+function ty(t, v) { const f = t.log ? (Math.log10(Math.max(v, t.min)) - Math.log10(t.min)) / (Math.log10(t.max) - Math.log10(t.min)) : (v - t.min) / (t.max - t.min); return (55 - 52 * clamp(f)).toFixed(1); }
+function start(kind) {
+  run.fixes = fixes; run.load(kind); logN = -1; sayWas = ''; setPause(kind === 'key');
+  document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === String(kind)));
+  document.querySelectorAll('[data-f]').forEach(b => b.checked = !!run.F[b.dataset.f]); paint(0);
+  store.set({ id: cur });
+}
+function setPause(p) { paused = p; $('play').textContent = run.over ? 'Run again' : p ? 'Play' : 'Pause'; }
+
+function paint(dt) {
+  const { s, L, r, m, F } = run; F_ = F;
+  PLANTS[run.id].draw(q, s, L, F, dt);
+  $('clock').textContent = run.kind === 'normal' ? 'Normal operation' : run.clock();
+  const v = m.verdict(s, L), el = $('verdict'); el.textContent = v[1]; el.dataset.l = v[0]; el.hidden = $('blind').checked;
+  const blind = $('blind').checked, say = run.over ? `${run.took || run.kind !== 'replay' ? 'End of this run. ' : 'End of the replay. '}${$('blind').checked ? '' : v[1] + '. '}${v[2]}` : blind && (run.took || !run.say) ? 'You have the controls. Work from the gauges.' : run.took === 'key' ? v[2] : run.took ? 'You have the controls. The run no longer follows history. ' + v[2] : run.say || v[2] + (run.kind === 'normal' ? ' Move a control to see what it does, or start the replay to see how it failed.' : '');
+  if (say !== sayWas) { const p = document.createElement('p'); p.textContent = say; $('say').replaceChildren(p); sayWas = say; }
+  for (const l of r.levers) {
+    const i = $('i-' + l.k), val = L[l.k];
+    if (l.toggle) { i.textContent = val ? l.on : l.off; i.setAttribute('aria-pressed', !!val); }
+    else { if (drag !== l.k) i.value = val; $('o-' + l.k).textContent = num(val, l.step && l.step < 1 ? (l.step < 0.1 ? 2 : 1) : 0) + l.unit; }
+  }
+  $('realh').hidden = blind; $('veil').hidden = !blind;
+  put('gauges', r.gauges(s, L).map(([a, b, c, bad]) => `<tr class="${bad && !blind ? 'lie' : ''}"><th scope="row">${a}</th><td>${b}</td>${blind ? '' : `<td>${c}</td>`}</tr>`).join(''));
+  const h = run.hist, t0 = h[0][0], span = Math.max(s.t - t0, 1e-6);
+  r.trends.forEach((t, i) => { $('tp' + i).setAttribute('d', 'M' + h.map(p => `${((p[0] - t0) / span * 400).toFixed(1)} ${ty(t, p[i + 1])}`).join('L')); $('tv' + i).textContent = blind ? 'Hidden' : t.fmt(t.f(s, L)); $('tp' + i).style.opacity = blind ? 0 : 1; });
+  put('bal', blind ? '<span>Hidden</span>' : r.balance.rows(s, L).map(([a, f, t]) => { const w = Math.min(50, Math.abs(f) * 50); return `<span>${a}</span><i><u style="width:${w}%;${f < 0 ? 'right' : 'left'}:50%;background:var(--${f < 0 ? 'good' : 'redbg'})"></u></i><span>${t}</span>`; }).join(''));
+  const seen = blind ? run.logs.filter(e => e.kind === 'auto' || e.kind === 'human') : run.logs;
+  if (seen.length !== logN) { logN = seen.length; const keep = run.s.t;
+    $('log').replaceChildren(...(logN ? seen : [{ text: 'Nothing has happened yet. A quiet log is what normal looks like.', kind: '' }]).map(e => { const li = document.createElement('li'); if (e.t != null) { const b = document.createElement('b'); run.s.t = e.t; b.textContent = run.clock(); li.append(b); } li.append(e.text); li.className = e.kind; return li; })); run.s.t = keep; }
+  document.querySelectorAll('[data-a]').forEach(b => b.disabled = !!(((run.id === 'rbmk' || run.id === 'sl1') && s.gone) || (b.dataset.a === 'scram' && (s.trip || s.scram)) || (b.dataset.a === 'test' && (s.test || s.scram)) || (b.dataset.a === 'quake' && !s.grid) || (b.dataset.a === 'wave' && s.seaW) || (b.dataset.a === 'loseFeed' && s.stuck)));
+}
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  if (!paused && !document.hidden) { run.advance(dt, SPEEDS[sp]); paint(dt); if (run.over) setPause(true); }
+  requestAnimationFrame(frame);
+}
+const lg = (a, b) => run.log(a, b);
+function resume() { if (run.over) { run.over = false; run.end = Infinity; } setPause(false); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.m) { start(isNaN(d.m) ? d.m : +d.m); if (!isNaN(d.m) && innerWidth < 861) $('sim').scrollIntoView(); }
+  else if (d.a) { if (run.kind === 'normal') { run.kind = 'free'; } run.touch(); run.m.acts[d.a](run.s, run.L, lg, run.F); resume(); }
+  else if (d.t) { if (run.kind === 'normal') run.kind = 'free'; run.touch(); run.L[d.t] = run.L[d.t] ? 0 : 1; if (run.kind !== 'key') resume(); paint(0); }
+  else if (b.id === 'play') { if (run.over) start(run.kind === 'free' ? 'normal' : run.kind); else { setPause(!paused); } }
+  else if (b.id === 'speed') { sp = (sp + 1) % 3; b.textContent = `Speed ${['1', '3', '0.4'][sp]}×`; }
+});
+document.addEventListener('input', e => {
+  const d = e.target.dataset; if (e.target.id === 'blind') return paint(0);
+  if (d.r) { drag = d.r; if (run.kind === 'normal') run.kind = 'free'; run.touch(); run.L[d.r] = +e.target.value; if (run.id === 'rbmk' && d.r === 'rods') run.L.auto = 0; if (run.over) resume(); paint(0); }
+  if (d.f) { fixes[d.f] = e.target.checked ? 1 : 0; const k = run.kind === 'free' ? 'normal' : run.kind; start(k); }
+});
+document.addEventListener('change', () => drag = null); document.addEventListener('pointerup', () => drag = null);
+const byHash = () => IDS.find(k => R[k].slug === location.hash.slice(1));
+addEventListener('hashchange', () => { const k = byHash(); if (k && k !== cur) open(k); });
+const boot = d => { const id = byHash() || (R[d?.id] ? d.id : null) || (R[store.get().id] ? store.get().id : 'tmi'); open(id); if (d?.fixes) { fixes = d.fixes; start(run.kind); } last = performance.now(); requestAnimationFrame(frame); };
+window.claude?.hot?.snapshot?.(() => ({ id: cur, fixes }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+window.__sim = { get run() { return run; }, open, start, paint, setPause };
+}
+</script></body></html>
