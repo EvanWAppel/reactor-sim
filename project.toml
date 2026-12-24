@@ -7,7 +7,7 @@ kind = "site"
 status = "active"
 repo = "EvanWAppel/reactor-sim"
 visibility = "public"
-on_site = false
+on_site = true                 # card merged in enki PR #91, 2026-12-24
 verified = true
 
 [deploy]

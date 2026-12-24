@@ -38,4 +38,4 @@ Any test that reveals behavior which looks historically wrong → **escalate to 
 
 ## G4 — Portfolio link
 
-- [ ] **T-P01** Add reactor-sim to evanappel.me (enki repo, its own branch + PR).
+- [x] **T-P01** Add reactor-sim to evanappel.me (enki repo, its own branch + PR).
