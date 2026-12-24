@@ -16,3 +16,15 @@ Chose a public repo with the standard branch protection, and left `reactor-sim.p
 
 ## 2026-12-24 — Host on Workers static assets instead of Pages *(confirmed by Evan 2026-12-24)*
 Chose a Cloudflare Worker serving `site/` as static assets (a `wrangler.jsonc` with no Worker script), Git-connected through Workers Builds. This replaces the 2026-12-23 Pages decision. Rejected staying on Pages. **Why:** Cloudflare's dashboard now sends new Git imports through Workers, where its development effort goes. `_headers` works the same way (checked under `wrangler dev`), and PR previews still work. **Trade-off:** one more config file plus a wrangler dev dependency, and the origin is `*.workers.dev` instead of `*.pages.dev`.
+
+## 2026-12-24 — v2 stack: Vite + TypeScript + Svelte 5, Vitest *(draft — awaiting Evan)*
+Chose Vite + TypeScript + Svelte 5, with Vitest. Rejected native ES modules with no build (the recommended option), React, vanilla TS, and keeping node:test. **Why:** v2 adds a lot of UI state (two linked runs, a scrubbable timeline, a mobile sheet), and types plus a component model pay for themselves at that size. Svelte compiles small and suits animated SVG. **Trade-off:** a build step returns (`wrangler.jsonc` `build.command`, output in `dist/`), more dev dependencies, and v1's "no build" simplicity is gone. Supersedes the 2026-12-23 node:test entry for v2.
+
+## 2026-12-24 — v2 ships as one big branch *(draft — awaiting Evan)*
+Chose a single long-lived `v2` branch for design, UI and physics, merged to main once. Rejected a redesign branch with physics going to main as each plant was done (recommended), and fully incremental merges. **Why:** one coherent release, with no mixed-state site. **Trade-off:** the longest wait before anything new is live, a large final merge, and physics improvements sit unreleased until the design is done.
+
+## 2026-12-24 — Physics validated against cited targets Evan signs off *(draft — awaiting Evan)*
+Chose agent-drafted target figures, each cited to a listed source and verified by Evan against the primary source before becoming a test. Rejected relying on v1 tests alone and recruiting an expert reviewer. **Why:** it keeps the human on the facts, and new model detail gets checked rather than just "not breaking" v1. **Trade-off:** each plant waits on Evan's verification pass.
+
+## 2026-12-24 — Design gated on a style tile *(draft — awaiting Evan)*
+Chose a style-tile page (type, palette, grid, gauges, controls, TMI redrawn) for Evan's approval before the build-out. Rejected reference-gathering first and building straight to the end. **Why:** it's the cheapest point at which to redirect a visual direction. **Trade-off:** the other four drawings and the UI features wait for approval.
