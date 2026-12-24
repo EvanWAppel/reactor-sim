@@ -19,6 +19,7 @@ const broken = s => Object.entries(s).filter(([, v]) => typeof v === 'number' &&
 // Run a plant from load to its end (or `until` sim seconds for open-ended runs) by stepping
 // the engine directly, with no real-time pacing. Returns what the page would have shown.
 // `before(run)` runs once after load, `each(run)` after every tick (return true to stop early).
+// `first` maps each verdict label to the sim second it first appeared, in order of appearance.
 export function play(id, kind, { fixes = {}, until, before, each } = {}) {
   const { Run, M } = loadSim();
   const run = new Run(id, fixes);
@@ -26,15 +27,19 @@ export function play(id, kind, { fixes = {}, until, before, each } = {}) {
   before?.(run);
   const end = until ?? run.end;
   if (!Number.isFinite(end)) throw new Error(`${id}/${kind} has no end; pass until`);
-  let top = run.m.verdict(run.s, run.L), labels = new Set([top[1]]);
+  let top = run.m.verdict(run.s, run.L);
+  const first = { [top[1]]: run.s.t };
   while (run.s.t < end) {
     run.tick();
     const bad = broken(run.s);
     if (bad.length) throw new Error(`${id}/${kind} state went non-finite at t=${run.s.t}: ${bad.join(', ')}`);
     const v = run.m.verdict(run.s, run.L);
-    labels.add(v[1]);
+    if (!(v[1] in first)) first[v[1]] = run.s.t;
     if (v[0] > top[0]) top = v;
     if (each?.(run)) break;
   }
-  return { run, s: run.s, L: run.L, M, final: run.m.verdict(run.s, run.L), worst: top, labels, logs: run.logs.map(e => e.text).reverse() };
+  return { run, s: run.s, L: run.L, M, final: run.m.verdict(run.s, run.L), worst: top, first, labels: Object.keys(first), logs: run.logs.map(e => e.text).reverse() };
 }
+
+// Sim seconds for a wall-clock time on the plant's clock, counting days past the start.
+export const clockAt = (m, h, min = 0, sec = 0, day = 0) => day * 86400 + h * 3600 + min * 60 + sec - m.start;
