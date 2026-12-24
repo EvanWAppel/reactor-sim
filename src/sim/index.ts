@@ -9,7 +9,4 @@ import type { Plant } from './types';
 export const PLANTS = { tmi, rbmk, bwr, pile, sl1 } as const;
 export type PlantId = keyof typeof PLANTS;
 export const PLANT_IDS = Object.keys(PLANTS) as PlantId[];
-
-/** Plants already ported to TypeScript; the rest are placeholders until T-V02 finishes. */
-export const isPorted = (id: PlantId) => !('ported' in PLANTS[id] && (PLANTS[id] as { ported?: boolean }).ported === false);
 export type { Plant };
