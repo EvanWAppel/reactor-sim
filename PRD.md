@@ -41,6 +41,9 @@ The app already exists. It was imported from a claude.ai artifact into `site/` i
 
 ## Stack and tooling
 
+*(v1. Superseded by the v2 stack below once v2 merges.)*
+
+
 - **Runtime:** static files in `site/`, served as-is. Fonts come from Google Fonts. There
   are no other external requests.
 - **Tests:** `node --test`. No pytest/uv, because nothing here is Python (DECISIONS).
@@ -122,7 +125,7 @@ follow the historical record, and the page still needs no backend.
 
 - **Vite + TypeScript + Svelte 5.** The physics and content become typed TS modules,
   separate from the Svelte UI, so they stay testable headless.
-- **Vitest** replaces node:test. The 59 v1 tests port over first and must stay green through
+- **Vitest** replaces node:test. The 60 v1 tests port over first and must stay green through
   the port.
 - **ESLint** with typescript-eslint and eslint-plugin-svelte. `svelte-check` does the
   typechecking. prek runs all of it.
