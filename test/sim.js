@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const SITE = new URL('../site/', import.meta.url);
+const SITE = new URL('../public/', import.meta.url);
 const FILES = ['models.js', 'content.js', 'plants.js', 'engine.js'];
 export const PLANT_IDS = ['tmi', 'rbmk', 'bwr', 'pile', 'sl1'];
 

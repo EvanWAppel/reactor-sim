@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const SITE = new URL('../site/', import.meta.url);
+const SITE = new URL('../public/', import.meta.url);
 const FILES = ['models.js', 'content.js', 'plants.js', 'engine.js', 'app.js'];
 const camel = k => k.replace(/-(\w)/g, (_, c) => c.toUpperCase());
 
@@ -39,7 +39,7 @@ export function loadPage({ hash = '', stored = null } = {}) {
     scrollIntoView() {}
   }
 
-  const root = parse(readFileSync(new URL('index.html', SITE), 'utf8'));
+  const root = parse(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
   // Only the selectors app.js uses; anything new fails loudly instead of silently matching nothing.
   const select = sel => {
     const data = sel.match(/^\[data-([\w-]+)\]$/);

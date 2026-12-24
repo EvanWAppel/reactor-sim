@@ -1,10 +1,14 @@
-// Cloudflare Workers static assets: serves site/ as-is, no build, no Worker script.
-// site/_headers applies the security headers. Deploys run on every push to main.
+// Cloudflare Workers static assets: wrangler runs the Vite build, then serves dist/ as-is.
+// No Worker script, so public/_headers (copied into dist/) applies the security headers.
+// Deploys run on every push to main; other branches get preview builds.
 {
   "name": "reactor-sim",
   "compatibility_date": "2026-12-24",
+  "build": {
+    "command": "npm run build"
+  },
   "assets": {
-    "directory": "./site"
+    "directory": "./dist"
   },
   // Lets PR builds run `wrangler preview`. Assets stay top-level, so previews inherit them.
   "previews": {}

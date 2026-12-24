@@ -1,9 +1,9 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { play, loadSim, PLANT_IDS } from './sim.js';
 
-const site = f => new URL(`../site/${f}`, import.meta.url);
+const site = f => new URL(f === 'index.html' ? '../index.html' : `../public/${f}`, import.meta.url);
 const html = readFileSync(site('index.html'), 'utf8'), app = readFileSync(site('app.js'), 'utf8');
 
 test('index.html loads every script, in dependency order, and each file exists', () => {
