@@ -27,9 +27,9 @@ The app already exists. It was imported from a claude.ai artifact into `site/` i
 2. **Fix only the bugs the tests or lint surface.** No feature work, no physics retuning
    without Evan's sign-off.
 3. **Launch polish:** favicon, Open Graph/description meta for link previews, and a
-   `_headers` file with security headers. Caching stays at the Pages default (`must-revalidate` with ETags), because the JS files are not content-hashed and must never go stale. The page keeps its current
+   `_headers` file with security headers. Caching stays at the Cloudflare default (`must-revalidate` with ETags), because the JS files are not content-hashed and must never go stale. The page keeps its current
    look.
-4. **Deploy** on Cloudflare Pages, Git-connected to a **public** GitHub repo, with
+4. **Deploy** as a Cloudflare Worker serving static assets, Git-connected to a **public** GitHub repo, with
    `reactor-sim.evanappel.me` as the custom domain.
 5. **Link it from evanappel.me** (the enki repo) once the subdomain is live.
 
@@ -37,7 +37,7 @@ The app already exists. It was imported from a claude.ai artifact into `site/` i
 
 - New plants, new physics, UI redesign.
 - Analytics. Nothing is collected now, and adding it would need a decision first.
-- Closing the `*.pages.dev` origin URL. It stays open (DECISIONS).
+- Closing the `*.workers.dev` origin URL. It stays open (DECISIONS).
 
 ## Stack and tooling
 
@@ -50,13 +50,15 @@ The app already exists. It was imported from a claude.ai artifact into `site/` i
 
 ## Deploy
 
-- **Host:** Cloudflare Pages, Git-connected. A push to `main` deploys to production, and a
-  PR gets a preview URL. **So merging a PR to main is the deploy approval.**
-- **Build:** none. The output directory is `site/`.
-- **Domain:** `reactor-sim.evanappel.me`, added as a Pages custom domain. The zone is
-  already on Cloudflare, so Pages creates the CNAME.
-- **Origin:** `reactor-sim.pages.dev` stays reachable. That's acceptable for a public
-  static site with no secrets.
+- **Host:** Cloudflare Workers static assets, Git-connected (Workers Builds). `wrangler.jsonc`
+  points the assets at `site/`, with no Worker script, so `site/_headers` applies to every
+  response. A push to `main` deploys to production, and a PR gets a preview URL. **So merging
+  a PR to main is the deploy approval.** This was originally Pages (see DECISIONS, 2026-12-24).
+- **Build:** none. The deploy command is the default `npx wrangler deploy`.
+- **Domain:** `reactor-sim.evanappel.me`, added as a custom domain on the Worker. The zone is
+  already on Cloudflare, so Cloudflare creates the DNS record and certificate.
+- **Origin:** `reactor-sim.<account>.workers.dev` stays reachable. That's acceptable for a
+  public static site with no secrets.
 - **Keys:** none. There are no paid APIs, so the personal-key guardrail doesn't apply.
 - **Repo:** `EvanWAppel/reactor-sim`, public, with the standard branch protection on
   `main` (PR required, 0 approvals, dismiss stale, no force-push or delete).

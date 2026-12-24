@@ -13,3 +13,6 @@ Chose `node --test` and ESLint with prek. Rejected pytest-driving-node and a uv 
 
 ## 2026-12-23 — Public repo, pages.dev origin left open *(confirmed by Evan 2026-12-23)*
 Chose a public repo with the standard branch protection, and left `reactor-sim.pages.dev` reachable. Rejected private, and rejected redirecting the origin. **Why:** it's a portfolio piece with no secrets or keys, so an open origin costs nothing.
+
+## 2026-12-24 — Host on Workers static assets instead of Pages *(confirmed by Evan 2026-12-24)*
+Chose a Cloudflare Worker serving `site/` as static assets (a `wrangler.jsonc` with no Worker script), Git-connected through Workers Builds. This replaces the 2026-12-23 Pages decision. Rejected staying on Pages. **Why:** Cloudflare's dashboard now sends new Git imports through Workers, where its development effort goes. `_headers` works the same way (checked under `wrangler dev`), and PR previews still work. **Trade-off:** one more config file plus a wrangler dev dependency, and the origin is `*.workers.dev` instead of `*.pages.dev`.
