@@ -58,6 +58,7 @@ Any test that reveals behavior which looks historically wrong → **escalate to 
 
 ## G7 — Deeper physics (targets need Evan's sign-off; models fan out once targets are signed)
 
+- [ ] **T-P09** Type design fixes per plant (a union of each plant's `content.fixes` keys instead of `Record<string, number>`), so tsc catches a misspelled `F.*` read (PR #8 review).
 - [ ] **T-P10** Draft cited target figures for all five plants. *Evan verifies each against the primary source.*
 - [ ] **T-P11** Chernobyl 1-D core · **T-P12** TMI pressurizer/loops/core · **T-P13** Fukushima drywell/wetwell + units 1–3 · **T-P14** Windscale per-channel · **T-P15** SL-1 voids + slug. *Five independent tasks: fan out in worktrees.*
 

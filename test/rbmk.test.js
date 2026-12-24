@@ -40,3 +40,13 @@ for (const fix of ['tips', 'lowvoid', 'interlock']) {
     assert.ok(!o.s.gone);
   });
 }
+
+test('tipRisk: graphite tips threaten a surge only with few rods in and neither fix on', async () => {
+  const { tipRisk } = await import('../src/sim/plants/rbmk');
+  const calm = { scram: 0 }, few = { rods: 18 }, many = { rods: 30 };
+  assert.equal(tipRisk(calm, few, {}), true);
+  assert.equal(tipRisk(calm, many, {}), false);
+  assert.equal(tipRisk(calm, few, { tips: 1 }), false, 'redesigned rods remove the risk');
+  assert.equal(tipRisk(calm, few, { lowvoid: 1 }), false, 'less steam reactivity removes the risk');
+  assert.equal(tipRisk({ scram: 1 }, few, {}), false, 'no longer a risk once the scram has started');
+});

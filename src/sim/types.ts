@@ -25,6 +25,8 @@ export interface Model<S extends BaseState = BaseState> {
   acts: Record<string, Act<S>>;
   step(s: S, L: Levers, dt: number, log: Log, F: Fixes): void;
   verdict(s: S, L: Levers): Verdict;
+  /** Rod worth in dollars at height z. Only SL-1 has it; the engine uses it to open SL-1 at power. */
+  worth?(z: number, L: Levers, F: Fixes): number;
 }
 
 /** One scripted moment. `over` ramps levers to new values across `sec` sim seconds. */

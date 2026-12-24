@@ -62,9 +62,9 @@ export class Run {
   /** SL-1 opens already running at power, balanced by its own heat. */
   warm() {
     const s = this.s as unknown as Num, L = this.L, r = this.r;
-    const worth = (this.m as unknown as { worth(z: number, L: Levers, F: Fixes): number }).worth;
+    if (!this.m.worth) throw new Error(`${this.id} has content.normal but no model.worth`);
     L.rod = r.normal!.rod; s.z = L.rod; s.normal = 1; s.w1 = 1;
-    s.ext = worth(s.z, L, this.F);
+    s.ext = this.m.worth(s.z, L, this.F);
     if (s.ext <= 0) return; s.E = s.ext / 0.0366; s.n = s.E / 5; s.C = s.n / 0.0043 / 0.077; s.rho = 0; s.fb = -s.ext; s.peak = s.n;
   }
 
