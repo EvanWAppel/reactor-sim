@@ -11,7 +11,7 @@ on_site = true                 # card merged in enki PR #91, 2026-12-24
 verified = true
 
 [deploy]
-host = "cloudflare"            # Workers static assets via Workers Builds; needs "cloudflare" in _system's registry schema
+host = "cloudflare-workers"    # Workers static assets via Workers Builds
 services = ["reactor-sim"]     # Worker name; custom domain added in the dashboard 2026-12-24
 domain = "reactor-sim.evanappel.me"
 origin_urls_closed = false     # reactor-sim.appelew.workers.dev returns 200 (2026-12-24); open by decision
