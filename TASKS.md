@@ -23,8 +23,8 @@ Any test that reveals behavior which looks historically wrong → **escalate to 
 
 ## G2 — Hardening (linear)
 
-- [ ] **T-H01** Lint clean. Fix real bugs the tests or lint surfaced (each fix test-first).
-- [ ] **T-H02** Launch polish: favicon, meta description + Open Graph tags, `site/_headers` (security headers, cache).
+- [x] **T-H01** Lint clean. Fix real bugs the tests or lint surfaced (each fix test-first).
+- [x] **T-H02** Launch polish: favicon, meta description + Open Graph tags, `site/_headers` (security headers, cache).
 - [ ] **T-H03** Review pass (fresh-context subagent) on the G0–G2 merge to main. Evan adjudicates the high findings.
 
 ## G3 — Launch (mostly Evan, see BLOCKED.md)

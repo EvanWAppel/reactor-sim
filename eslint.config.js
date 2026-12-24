@@ -3,7 +3,7 @@ import globals from 'globals';
 
 // site/*.js are classic browser scripts loaded in order and sharing one global scope,
 // so names defined in one file are globals in the others.
-const shared = { M: 'writable', R: 'writable', F_: 'writable', clamp: 'readonly', Run: 'readonly', PLANTS: 'readonly',
+const shared = { M: 'writable', R: 'writable', F_: 'writable', phase: 'writable', clamp: 'readonly', Run: 'readonly', PLANTS: 'readonly',
   PATTERNS: 'readonly', PRINCIPLES: 'readonly', SOURCES: 'readonly', psat: 'readonly', decay: 'readonly',
   pct: 'readonly', deg: 'readonly', num: 'readonly', signed: 'readonly' };
 

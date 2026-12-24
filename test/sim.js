@@ -7,7 +7,7 @@ const FILES = ['models.js', 'content.js', 'plants.js', 'engine.js'];
 export const PLANT_IDS = ['tmi', 'rbmk', 'bwr', 'pile', 'sl1'];
 
 export function loadSim() {
-  const ctx = vm.createContext({ console });
+  const ctx = vm.createContext({ console, performance });
   for (const f of FILES) vm.runInContext(readFileSync(new URL(f, SITE), 'utf8'), ctx, { filename: f });
   // Top-level const/class live in the context's script scope, not on its global object.
   return vm.runInContext('({ M, R, Run, PLANTS, PATTERNS, PRINCIPLES, SOURCES })', ctx);
