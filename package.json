@@ -1,0 +1,15 @@
+{
+  "name": "reactor-sim",
+  "private": true,
+  "type": "module",
+  "description": "Reactor accident simulator. Static site in site/, tests in test/.",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
+  }
+}

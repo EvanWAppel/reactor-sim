@@ -298,7 +298,7 @@ R.sl1 = {
   title: 'One rod, lifted by hand',
   replay: 'Replay 3 January 1961', script: slScript,
   key: { t: 16, label: 'Take over the rod', ask: 'Your turn. The rod is raised 4 inches for the job. Lift it slowly and find where the chain reaction starts. Then try the same height quickly.' },
-  normal: { rod: 17.25 }, 
+  normal: { rod: 17.25 },
   levers: [
     { k: 'rod', label: 'Centre rod height', min: 0, max: 24, step: 0.05, unit: ' in', hint: 'The job needs 4 inches. It became critical near 17' },
     { k: 'speed', label: 'Lifting speed', min: 0.5, max: 90, step: 0.5, unit: ' in/s', hint: 'A motor drive is slow. An arm is not' },
