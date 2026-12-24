@@ -54,7 +54,7 @@ class Run {
     const c = this.m.start + this.s.t, d = Math.floor(c / 86400), x = c % 86400, p = v => String(Math.floor(v)).padStart(2, '0');
     let o = `${p(x / 3600)}:${p(x % 3600 / 60)}`; if (this.m.rate(this.s) < 200) o += ':' + p(x % 60);
     if (this.id === 'sl1') o += (x % 1).toFixed(3).slice(1);
-    return (this.r.day ? this.r.day[Math.min(d, 5)] + ' ' : '') + o;
+    return (this.r.day ? this.r.day[Math.min(d, this.r.day.length - 1)] + ' ' : '') + o;
   }
 }
 if (typeof module !== 'undefined') module.exports = { Run };

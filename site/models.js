@@ -19,7 +19,7 @@ const M = {};
 
 /* ---------- Pressurized water reactor: Three Mile Island 2 ---------- */
 M.tmi = {
-  dt: 1, start: 4 * 3600, 
+  dt: 1, start: 4 * 3600,
   rate: s => s.t < 300 ? 12 : 130,
   levers: { rods: 100, pumps: 100, feed: 100, hpi: 0, block: 1 },
   init: () => ({ t: 0, n: 1, T: 305, p: 150, M: 1, sg: 1, Tf: 900, melt: 0, h2: 0, rad: 0, porv: 0, stuck: 0,

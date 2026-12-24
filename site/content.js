@@ -161,7 +161,7 @@ const fukScript = [
   { t: at0(43, 4), do: (s, L) => { L.inject = 100; }, say: 'Seawater goes in. The plant manager keeps it flowing in spite of an order to stop.' },
 ];
 R.bwr = {
-  tab: 'Fukushima', kind: 'Boiling water reactor', year: '2011', place: 'Ōkuma, Japan', slug: 'fukushima', end: at0(44, 0),
+  tab: 'Fukushima', kind: 'Boiling water reactor', year: '2011', place: 'Ōkuma, Japan', slug: 'fukushima', end: at0(44, 0), day: ['11 Mar', '12 Mar', '13 Mar'],
   title: 'Every backup in the same basement',
   replay: 'Replay 11 March 2011', script: fukScript,
   key: { t: at0(15, 42), label: 'Take over at 15:42', ask: 'Your turn. The lights are out and nothing electric works. Fire engines can add water, but only when the reactor pressure is low. The relief valve lowers pressure and also loses water. You have about two hours before the fuel is bare.' },
@@ -298,7 +298,7 @@ R.sl1 = {
   title: 'One rod, lifted by hand',
   replay: 'Replay 3 January 1961', script: slScript,
   key: { t: 16, label: 'Take over the rod', ask: 'Your turn. The rod is raised 4 inches for the job. Lift it slowly and find where the chain reaction starts. Then try the same height quickly.' },
-  normal: { rod: 17.25 }, 
+  normal: { rod: 17.25 },
   levers: [
     { k: 'rod', label: 'Centre rod height', min: 0, max: 24, step: 0.05, unit: ' in', hint: 'The job needs 4 inches. It became critical near 17' },
     { k: 'speed', label: 'Lifting speed', min: 0.5, max: 90, step: 0.5, unit: ' in/s', hint: 'A motor drive is slow. An arm is not' },

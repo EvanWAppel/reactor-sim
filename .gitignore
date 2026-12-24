@@ -11,3 +11,4 @@ __pycache__/
 *.pem
 *.key
 .worktrees/
+node_modules/
