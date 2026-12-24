@@ -76,7 +76,7 @@ The app already exists. It was imported from a claude.ai artifact into `site/` i
 
 # v2 — redesign, deeper physics, better UI
 
-**Status:** draft from the 2026-12-24 interview, awaiting Evan's confirmation.
+**Status:** confirmed by Evan 2026-12-24.
 **Target:** no date. It ships when it meets the bar. The live site stays as it is until then.
 
 ## Goal
