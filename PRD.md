@@ -21,13 +21,13 @@ The app already exists. It was imported from a claude.ai artifact into `site/` i
 1. **Regression tests.** Headless `node:test` suites that load `site/*.js` and drive `Run`
    for each plant. They pin current behavior: the normal run is stable, the replay produces
    its accident, every scripted "try" (design fix or alternate action) ends the way its
-   text claims, the take-over point works, and no model ever goes NaN or out of range.
-   These are characterization tests. They lock in what the models do today, and **Evan
+   text claims, the take-over point works, and no model state ever goes NaN or infinite.
+   These are characterization tests. They cover the physics and the drawings, not the page wiring in `app.js`. That gets a smoke test after launch (T-H04). They lock in what the models do today, and **Evan
    adjudicates** any place where today's behavior looks historically wrong.
 2. **Fix only the bugs the tests or lint surface.** No feature work, no physics retuning
    without Evan's sign-off.
 3. **Launch polish:** favicon, Open Graph/description meta for link previews, and a
-   `_headers` file with basic security headers and cache rules. The page keeps its current
+   `_headers` file with security headers. Caching stays at the Pages default (`must-revalidate` with ETags), because the JS files are not content-hashed and must never go stale. The page keeps its current
    look.
 4. **Deploy** on Cloudflare Pages, Git-connected to a **public** GitHub repo, with
    `reactor-sim.evanappel.me` as the custom domain.
