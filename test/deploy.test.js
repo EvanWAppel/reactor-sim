@@ -1,6 +1,6 @@
-import { test } from 'vitest';
+import { test, onTestFinished } from 'vitest';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, mkdtempSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from 'vite';
@@ -21,9 +21,13 @@ test('PR builds can run `wrangler preview`, which needs a previews block (empty 
   assert.deepEqual(cfg.previews, {});
 });
 
-test('vite build produces the whole site, _headers included', async () => {
+test('vite build produces the whole site, _headers included, with the page untouched', async () => {
   const out = mkdtempSync(join(tmpdir(), 'reactor-sim-build-'));
+  onTestFinished(() => rmSync(out, { recursive: true, force: true }));
   await build({ logLevel: 'silent', build: { outDir: out, emptyOutDir: true } });
+  // While v1 lives in public/, the built page must be byte-identical to the source page.
+  // (Vite's CSS minifier would otherwise rewrite light-dark() and media-query syntax.)
+  assert.equal(readFileSync(join(out, 'index.html'), 'utf8'), readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
   for (const f of ['index.html', '_headers', 'favicon.svg', 'models.js', 'content.js', 'plants.js', 'engine.js', 'app.js'])
     assert.ok(existsSync(join(out, f)), `dist/${f}`);
   const html = readFileSync(join(out, 'index.html'), 'utf8');

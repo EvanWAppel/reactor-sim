@@ -11,7 +11,7 @@ const shared = { M: 'writable', R: 'writable', F_: 'writable', phase: 'writable'
   pct: 'readonly', deg: 'readonly', num: 'readonly', signed: 'readonly' };
 
 export default tseslint.config(
-  { ignores: ['node_modules/', 'dist/', '.wrangler/'] },
+  { ignores: ['node_modules/', 'dist/', '.wrangler/', '.claude/'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   // The svelte preset applies some rules to every file; keep it to Svelte sources.

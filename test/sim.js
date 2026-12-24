@@ -1,4 +1,4 @@
-// Loads site/*.js the way the browser does (shared global scope, in page order) and runs plants headless.
+// Loads public/*.js (the v1 scripts) the way the browser does (shared global scope, in page order) and runs plants headless.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
