@@ -161,7 +161,7 @@ const fukScript = [
   { t: at0(43, 4), do: (s, L) => { L.inject = 100; }, say: 'Seawater goes in. The plant manager keeps it flowing in spite of an order to stop.' },
 ];
 R.bwr = {
-  tab: 'Fukushima', kind: 'Boiling water reactor', year: '2011', place: 'Ōkuma, Japan', slug: 'fukushima', end: at0(44, 0),
+  tab: 'Fukushima', kind: 'Boiling water reactor', year: '2011', place: 'Ōkuma, Japan', slug: 'fukushima', end: at0(44, 0), day: ['11 Mar', '12 Mar', '13 Mar'],
   title: 'Every backup in the same basement',
   replay: 'Replay 11 March 2011', script: fukScript,
   key: { t: at0(15, 42), label: 'Take over at 15:42', ask: 'Your turn. The lights are out and nothing electric works. Fire engines can add water, but only when the reactor pressure is low. The relief valve lowers pressure and also loses water. You have about two hours before the fuel is bare.' },

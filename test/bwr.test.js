@@ -41,3 +41,12 @@ test('design fixes', () => {
   assert.ok(!vent.s.boom, 'filtered vent prevents the explosion');
   assert.ok(vent.s.rad < base.s.rad / 10, `release ${vent.s.rad} vs ${base.s.rad}`);
 });
+
+test('clock shows the date, so the next-day explosion does not read as earlier', () => {
+  let shown;
+  play('bwr', 'replay', { each: r => { if (r.s.boom && !shown) shown = r.clock(); } });
+  assert.match(shown, /^12 Mar 15:\d\d$/);
+  const { Run } = loadSim(), run = new Run('bwr', {});
+  run.load('replay');
+  assert.match(run.clock(), /^11 Mar 14:30$/);
+});

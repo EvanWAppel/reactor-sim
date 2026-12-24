@@ -17,3 +17,10 @@ test('each load is a fresh context, so runs cannot leak state', () => {
   a.M.tmi.dt = 99;
   assert.notEqual(b.M.tmi.dt, 99);
 });
+
+test('a free run past the last listed day keeps showing the last date, not "undefined"', () => {
+  const { Run } = loadSim(), run = new Run('bwr', {});
+  run.load('normal');
+  run.s.t = 30 * 86400;
+  assert.doesNotMatch(run.clock(), /undefined/);
+});
