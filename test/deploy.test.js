@@ -12,3 +12,7 @@ test('Workers config serves site/ as static assets only, with no Worker script',
   assert.equal(cfg.assets.binding, undefined, 'binding is only valid with a Worker script');
   assert.match(cfg.compatibility_date, /^\d{4}-\d{2}-\d{2}$/);
 });
+
+test('PR builds can run `wrangler preview`, which needs a previews block (empty is fine)', () => {
+  assert.deepEqual(cfg.previews, {});
+});

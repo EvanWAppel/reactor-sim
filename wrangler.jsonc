@@ -5,5 +5,7 @@
   "compatibility_date": "2026-12-24",
   "assets": {
     "directory": "./site"
-  }
+  },
+  // Lets PR builds run `wrangler preview`. Assets stay top-level, so previews inherit them.
+  "previews": {}
 }
