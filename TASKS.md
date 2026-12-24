@@ -26,7 +26,7 @@ Any test that reveals behavior which looks historically wrong → **escalate to 
 - [x] **T-H01** Lint clean. Fix real bugs the tests or lint surfaced (each fix test-first).
 - [x] **T-H02** Launch polish: favicon, meta description + Open Graph tags, `site/_headers` (security headers; cache left at the Cloudflare default).
 - [x] **T-H03** Review pass (fresh-context subagent) on the G0–G2 merge to main. Evan adjudicates the high findings.
-- [x] **T-H04** *(post-launch)* Smoke test that runs `app.js` against a stub DOM and calls `open()`/`paint()` for every plant and mode, so UI regressions fail CI (review finding #1).
+- [x] **T-H04** *(post-launch)* Smoke test that runs `app.js` against a stub DOM and calls `open()`/`paint()` for every plant and mode, so UI regressions fail the pre-commit hook (review finding #1).
 
 ## G3 — Launch (mostly Evan, see BLOCKED.md)
 

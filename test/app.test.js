@@ -14,6 +14,18 @@ test('boots on Three Mile Island by default and keeps animating', () => {
   assert.equal(verdict(p), 'Normal');
   assert.equal(p.byId('clock').textContent, 'Normal operation');
   assert.match(p.byId('tabs').innerHTML, /href="#chernobyl"/);
+  const current = p.select('#tabs a').filter(a => a.attrs['aria-current'] === 'page').map(a => a.dataset.k);
+  assert.deepEqual(current, ['tmi'], 'only the open plant is the current tab');
+});
+
+test('act buttons disable once they no longer apply', () => {
+  const p = loadPage();
+  const scram = () => p.select('[data-a]').find(b => b.dataset.a === 'scram');
+  p.frames(2);
+  assert.equal(scram().disabled, false);
+  p.fire('click', p.button({ a: 'scram' }));
+  p.frames(2);
+  assert.equal(scram().disabled, true, 'cannot trip a reactor that has already tripped');
 });
 
 test('opens the plant named in the URL hash, then the remembered one', () => {
@@ -26,6 +38,7 @@ test('switching tabs by hash rebuilds the page for that plant', () => {
   p.hashTo('#fukushima');
   assert.equal(p.run.id, 'bwr');
   assert.match(p.byId('ct').textContent, /^Fukushima, 2011/);
+  assert.deepEqual(p.select('#tabs a').filter(a => a.attrs['aria-current']).map(a => a.dataset.k), ['bwr']);
   p.frames(30);
 });
 
@@ -41,6 +54,10 @@ for (const id of PLANT_IDS) {
       p.frames(120);
       assert.ok(verdict(p), `${id}/${kind} shows a verdict`);
       assert.ok(p.byId('say').children.length, `${id}/${kind} narrates`);
+      const pressed = p.select('[data-m]').filter(b => b.attrs['aria-pressed'] === 'true').map(b => b.dataset.m);
+      assert.deepEqual(pressed, [String(kind)], `${id}/${kind}: only the current mode button is pressed`);
+      const forced = R[id].tries[kind]?.fix ?? [];
+      for (const [f] of R[id].fixes) assert.equal(p.byId(`f-${f}`).checked, forced.includes(f), `${id}/${kind}: fix box ${f} matches the run`);
     }
   });
 
@@ -62,9 +79,14 @@ for (const id of PLANT_IDS) {
     const [fix] = R[id].fixes[0];
     p.fire('input', p.input({ f: fix }, '', true));
     assert.equal(p.run.F[fix], 1, 'fix applied to the restarted run');
+    assert.equal(p.byId(`f-${fix}`).checked, true, 'fix box stays ticked after the restart');
     p.fire('click', p.button({}, 'speed'));
+    p.byId('blind').checked = true;
     p.fire('input', p.input({}, '', true, 'blind'));
     p.frames(30);
+    assert.equal(p.byId('veil').hidden, false, 'blind mode covers the drawing');
+    assert.equal(p.byId('verdict').hidden, true, 'blind mode hides the verdict');
+    assert.equal(p.byId('tv0').textContent, 'Hidden', 'blind mode hides the trends');
   });
 }
 
