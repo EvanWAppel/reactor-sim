@@ -12,3 +12,4 @@ __pycache__/
 *.key
 .worktrees/
 node_modules/
+.wrangler/
