@@ -22,7 +22,7 @@ The app already exists. It was imported from a claude.ai artifact into `site/` i
    for each plant. They pin current behavior: the normal run is stable, the replay produces
    its accident, every scripted "try" (design fix or alternate action) ends the way its
    text claims, the take-over point works, and no model state ever goes NaN or infinite.
-   These are characterization tests. They cover the physics and the drawings, not the page wiring in `app.js`. That gets a smoke test after launch (T-H04). They lock in what the models do today, and **Evan
+   These are characterization tests. They cover the physics and the drawings. A smoke test also boots the whole page, `app.js` included, against a stub DOM and drives every plant, mode and control (T-H04). They lock in what the models do today, and **Evan
    adjudicates** any place where today's behavior looks historically wrong.
 2. **Fix only the bugs the tests or lint surface.** No feature work, no physics retuning
    without Evan's sign-off.
