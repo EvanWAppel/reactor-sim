@@ -11,10 +11,10 @@ on_site = false
 verified = true
 
 [deploy]
-host = "none"
-services = []
-domain = ""
-origin_urls_closed = "n/a"
+host = "cloudflare"            # Workers static assets via Workers Builds; needs "cloudflare" in _system's registry schema
+services = ["reactor-sim"]     # Worker name; custom domain added in the dashboard 2026-12-24
+domain = "reactor-sim.evanappel.me"
+origin_urls_closed = false     # reactor-sim.appelew.workers.dev returns 200 (2026-12-24); open by decision
 
 [auth]
 scheme = "none"
@@ -25,7 +25,7 @@ target = "none"
 db = "none"
 
 [demo]
-status = "none"
+status = "none"                # the whole site is public
 url = ""
 path = ""
 

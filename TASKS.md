@@ -32,9 +32,9 @@ Any test that reveals behavior which looks historically wrong → **escalate to 
 
 - [x] **T-L01** Create public repo `EvanWAppel/reactor-sim`, push, apply branch protection.
 - [x] **T-L02a** `wrangler.jsonc` for Workers static assets (`site/`, no Worker script), with headers checked locally under `wrangler dev`.
-- [ ] **T-L02** Connect the repo as a Worker (Workers & Pages → Import repository, default deploy command). *Evan, in the dashboard.*
-- [ ] **T-L03** Add the custom domain `reactor-sim.evanappel.me` on the Worker (Settings → Domains & Routes). *Evan.*
-- [ ] **T-L04** Verify with curl (page, assets, headers). Update `project.toml` `[deploy]`/`[demo]`.
+- [x] **T-L02** Connect the repo as a Worker (Workers & Pages → Import repository, default deploy command). *Evan, in the dashboard.*
+- [x] **T-L03** Add the custom domain `reactor-sim.evanappel.me` on the Worker (Settings → Domains & Routes). *Evan.*
+- [x] **T-L04** Verify with curl (page, assets, headers). Update `project.toml` `[deploy]`/`[demo]`.
 
 ## G4 — Portfolio link
 
