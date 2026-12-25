@@ -48,7 +48,7 @@ Any test that reveals behavior which looks historically wrong → **escalate to 
 
 - [x] **T-V01** Scaffold Vite + TS + Svelte 5 + Vitest + ESLint (ts, svelte) + svelte-check, with prek updated. `wrangler.jsonc` gets `build.command` and `assets.directory: ./dist`. `_headers` moves to `public/`.
 - [x] **T-V02** Port `models`, `content` and `engine` to typed TS modules, behavior-identical. The 60 v1 tests are ported to Vitest first and must pass unchanged in substance.
-- [ ] **T-V03** Port the current UI to Svelte at visual parity (old look), so redesign and features build on a working app. Page smoke tests are ported.
+- [~] **T-V03** Port the current UI to Svelte at visual parity (old look), so redesign and features build on a working app. Page smoke tests are ported.
 - [ ] **T-V04** Check the `v2` Workers preview URL serves the port with the security headers (curl).
 
 ## G6 — Design gate (needs Evan's approval)

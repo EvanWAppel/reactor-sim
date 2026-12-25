@@ -28,3 +28,12 @@ Chose agent-drafted target figures, each cited to a listed source and verified b
 
 ## 2026-12-24 — Design gated on a style tile *(confirmed by Evan 2026-12-24)*
 Chose a style-tile page (type, palette, grid, gauges, controls, TMI redrawn) for Evan's approval before the build-out. Rejected reference-gathering first and building straight to the end. **Why:** it's the cheapest point at which to redirect a visual direction. **Trade-off:** the other four drawings and the UI features wait for approval.
+
+## 2026-12-25 — Port the drawings as typed TS strings, not Svelte components *(confirmed by Evan 2026-12-25)*
+Chose to port v1 `plants.js` into typed TS modules that keep `svg()` markup strings and an imperative `draw(q, …)`, mounted by one `Drawing.svelte`. Rejected rewriting each cutaway as a reactive Svelte component. **Why:** G8 redraws every plant after the style tile, so this code is short-lived, and keeping its shape makes exact parity cheap to prove (a test holds markup and post-draw DOM to v1). **Trade-off:** the drawings stay un-idiomatic, using `{@html}` and direct DOM writes, until G8.
+
+## 2026-12-25 — Keep the v1 scripts as a parity oracle until G7 *(confirmed by Evan 2026-12-25)*
+Chose to move `public/*.js` (minus `app.js`) to `test/v1/`, so they no longer ship but the TS-vs-v1 parity tests keep running. Rejected deleting them in T-V03 as first planned. **Why:** parity is the strongest guard on the port and costs nothing to keep. G7 changes the physics on purpose, and that is when parity is retired. **Trade-off:** about 900 lines of legacy JS and an ESLint block stay in the repo for now.
+
+## 2026-12-25 — Page tests on jsdom + @testing-library/svelte *(confirmed by Evan 2026-12-25)*
+Chose jsdom and @testing-library/svelte to mount the real `App` in the page smoke tests. Rejected happy-dom (faster, patchier SVG) and logic-only tests with no new dependencies. **Why:** it's the standard Svelte/Vitest setup, and the tests click real buttons and read real DOM. **Trade-off:** two more dev dependencies and slower UI test files (each needs `// @vitest-environment jsdom`).

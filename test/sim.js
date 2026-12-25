@@ -1,15 +1,17 @@
-// Loads public/*.js (the v1 scripts) the way the browser does (shared global scope, in page order) and runs plants headless.
+// Loads test/v1/*.js (the v1 scripts, kept as the parity oracle) the way the browser does (shared global scope, in page order) and runs plants headless.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { join } from 'node:path';
 import { Run as TsRun } from '../src/sim/engine';
 
-const SITE = new URL('../public/', import.meta.url);
+// A path, not a URL: under the jsdom test environment the global URL is jsdom's, which node:fs rejects.
+const SITE = join(import.meta.dirname, 'v1');
 const FILES = ['models.js', 'content.js', 'plants.js', 'engine.js'];
 export const PLANT_IDS = ['tmi', 'rbmk', 'bwr', 'pile', 'sl1'];
 
 export function loadSim() {
   const ctx = vm.createContext({ console, performance });
-  for (const f of FILES) vm.runInContext(readFileSync(new URL(f, SITE), 'utf8'), ctx, { filename: f });
+  for (const f of FILES) vm.runInContext(readFileSync(join(SITE, f), 'utf8'), ctx, { filename: f });
   // Top-level const/class live in the context's script scope, not on its global object.
   return vm.runInContext('({ M, R, Run, PLANTS, PATTERNS, PRINCIPLES, SOURCES })', ctx);
 }
