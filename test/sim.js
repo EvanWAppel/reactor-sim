@@ -1,8 +1,8 @@
-// Loads site/*.js the way the browser does (shared global scope, in page order) and runs plants headless.
+// Loads public/*.js (the v1 scripts) the way the browser does (shared global scope, in page order) and runs plants headless.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const SITE = new URL('../site/', import.meta.url);
+const SITE = new URL('../public/', import.meta.url);
 const FILES = ['models.js', 'content.js', 'plants.js', 'engine.js'];
 export const PLANT_IDS = ['tmi', 'rbmk', 'bwr', 'pile', 'sl1'];
 

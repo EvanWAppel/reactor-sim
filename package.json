@@ -2,15 +2,29 @@
   "name": "reactor-sim",
   "private": true,
   "type": "module",
-  "description": "Reactor accident simulator. Static site in site/, tests in test/.",
+  "description": "Reactor accident simulator. Vite + TypeScript + Svelte; v1 scripts in public/ during the port.",
   "scripts": {
-    "test": "node --test test/*.test.js",
-    "lint": "eslint ."
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tsconfig/svelte": "^5.0.9",
     "eslint": "^10.17.0",
+    "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.15.1",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "svelte-eslint-parser": "^1.13.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
   }
 }

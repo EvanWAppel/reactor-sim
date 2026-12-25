@@ -41,6 +41,6 @@ done = []
 description = "Reactor accident simulator: run five reactors, replay how each failed (TMI, Chernobyl, Fukushima, Windscale, SL-1), take the controls, switch on design fixes"
 
 [commands]
-setup = "uv sync"
-test = "uv run pytest -q"
-lint = "uv run ruff check ."
+setup = "npm ci"
+test = "npm test"
+lint = "npm run lint"
