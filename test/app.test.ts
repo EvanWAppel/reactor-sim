@@ -122,6 +122,31 @@ test('the event log shows clock times, newest first, and a quiet log says so', (
   assert.ok(rows[0].textContent!.endsWith(p.run.logs[0].text));
 });
 
+test('a fix that a "Try this" forces stays ticked when unticked, as the run still uses it', () => {
+  const p = loadPage();
+  p.sim.open('sl1'); flushSync();
+  const i = PLANTS.sl1.content.tries.findIndex(t => t.fix?.includes('share'));
+  click(p.$(`[data-m="${i}"]`));
+  const box = p.byId('f-share') as HTMLInputElement;
+  assert.equal(box.checked, true);
+  click(box);
+  assert.equal(p.run.F.share, 1, 'the try puts the fix back');
+  assert.equal(box.checked, true, 'the box shows what the run uses');
+});
+
+test('a slider stays under the pointer while dragged, then shows the value the model forced', () => {
+  const p = loadPage();
+  click(p.$('[data-a="scram"]'));
+  p.frames(5);
+  const rods = p.byId('i-rods') as HTMLInputElement;
+  fireEvent.input(rods, { target: { value: '60' } }); flushSync();
+  p.frames(30);
+  assert.equal(p.run.L.rods, 0, 'a tripped reactor drives its rods in');
+  assert.equal(rods.value, '60', 'the thumb does not jump mid-drag');
+  fireEvent.change(rods); p.frames(2);
+  assert.equal(rods.value, '0');
+});
+
 test('remembers the open plant for next visit', () => {
   const p = loadPage();
   p.hashTo('#windscale');

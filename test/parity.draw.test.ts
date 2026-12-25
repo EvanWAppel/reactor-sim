@@ -23,6 +23,8 @@ for (const id of PLANT_IDS) {
     assert.equal(DRAWINGS[id].svg(), loadSim().PLANTS[id].svg());
   });
 
+  // Normal runs hold steady, so they add little; SL-1's is kept because it opens at power.
+  // (All five were checked once and match v1.)
   for (const c of cases(id).filter(c => c.kind !== 'normal' || id === 'sl1')) {
     test(`${id}: draw() leaves the same DOM as v1, ${c.label}`, () => {
       const v1 = loadSim(), a = mount(v1.PLANTS[id].svg()), b = mount(DRAWINGS[id].svg()), ph: Phase = {};
