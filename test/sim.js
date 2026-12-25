@@ -1,6 +1,7 @@
 // Loads public/*.js (the v1 scripts) the way the browser does (shared global scope, in page order) and runs plants headless.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { Run as TsRun } from '../src/sim/engine';
 
 const SITE = new URL('../public/', import.meta.url);
 const FILES = ['models.js', 'content.js', 'plants.js', 'engine.js'];
@@ -16,13 +17,12 @@ export function loadSim() {
 // Numbers in the state that went NaN or infinite, by key.
 const broken = s => Object.entries(s).filter(([, v]) => typeof v === 'number' && !Number.isFinite(v)).map(([k]) => k);
 
-// Run a plant from load to its end (or `until` sim seconds for open-ended runs) by stepping
+// Run a plant on the TypeScript engine (src/sim) from load to its end (or `until` sim seconds for open-ended runs) by stepping
 // the engine directly, with no real-time pacing. Returns what the page would have shown.
 // `before(run)` runs once after load, `each(run)` after every tick (return true to stop early).
 // `first` maps each verdict label to the sim second it first appeared, in order of appearance.
 export function play(id, kind, { fixes = {}, until, before, each } = {}) {
-  const { Run, M } = loadSim();
-  const run = new Run(id, fixes);
+  const run = new TsRun(id, fixes);
   run.load(kind);
   before?.(run);
   const end = until ?? run.end;
@@ -38,7 +38,7 @@ export function play(id, kind, { fixes = {}, until, before, each } = {}) {
     if (v[0] > top[0]) top = v;
     if (each?.(run)) break;
   }
-  return { run, s: run.s, L: run.L, M, final: run.m.verdict(run.s, run.L), worst: top, first, labels: Object.keys(first), logs: run.logs.map(e => e.text).reverse() };
+  return { run, s: run.s, L: run.L, final: run.m.verdict(run.s, run.L), worst: top, first, labels: Object.keys(first), logs: run.logs.map(e => e.text).reverse() };
 }
 
 // Sim seconds for a wall-clock time on the plant's clock, counting days past the start.
