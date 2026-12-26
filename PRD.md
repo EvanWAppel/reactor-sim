@@ -71,3 +71,91 @@ The app already exists. It was imported from a claude.ai artifact into `site/` i
 - `project.toml` `[deploy]` and `[demo]` reflect the live site.
 - The evanappel.me link is merged (enki PR).
 - A review pass on the main-line merge is done, and Evan has adjudicated any high findings.
+
+---
+
+# v2 — redesign, deeper physics, better UI
+
+**Status:** confirmed by Evan 2026-12-24.
+**Target:** no date. It ships when it meets the bar. The live site stays as it is until then.
+
+## Goal
+
+Make the simulator look impressive to a graphic designer, make the physics deeper, and make
+the interface work better, without losing what v1 already gets right: the replays still
+follow the historical record, and the page still needs no backend.
+
+## Scope
+
+1. **Engineering-drawing visual direction.** The page reads like a set of technical
+   drawings: precise linework, a strict grid, condensed type, a restrained two-ink palette
+   plus one alarm red, and gauges drawn as instrument faces. Light and dark themes both stay.
+2. **All five plants redrawn** as new cutaways in that style. Every moving part in today's
+   drawings (flows, levels, rods, bubbles, fire, the SL-1 vessel jump) has an equivalent.
+3. **UI features:**
+   - **Phone layout.** The drawing comes first, controls sit in a bottom sheet, and touch
+     targets are thumb-sized.
+   - **Shareable run links.** The URL encodes plant, mode and design fixes, so a link opens
+     exactly that scenario.
+   - **Side-by-side compare.** The historical replay and a modified run play together on one
+     clock.
+   - **Annotated timeline.** A scrubbable timeline under each replay marks the key events,
+     and you can jump between them.
+4. **Deeper physics for all five plants:**
+   - **Chernobyl:** a one-dimensional core (power along its height), so the graphite-tip
+     surge at the bottom emerges directly.
+   - **Three Mile Island:** separate pressurizer, loops and core, so the false
+     "pressurizer full" reading emerges from steam voids rather than a script.
+   - **Fukushima:** drywell and wetwell, and units 1–3, so venting and the hydrogen path
+     between buildings matter.
+   - **Windscale:** per-channel temperatures, so the hidden hot spot is spatial.
+   - **SL-1:** steam-void dynamics and the water slug.
+5. **Prose** for new on-page text (timeline annotations, labels, explanations) is in the
+   Professional/Instructional register of `VOICE.md`.
+
+## Out of scope (backlog)
+
+- New plants. Candidates: Kyshtym, Saint-Laurent, Lucens, Fermi 1, Davis-Besse.
+- Analytics.
+
+## Stack
+
+- **Vite + TypeScript + Svelte 5.** The physics and content become typed TS modules,
+  separate from the Svelte UI, so they stay testable headless.
+- **Vitest** replaces node:test. The 59 v1 tests port over first and must stay green through
+  the port.
+- **ESLint** with typescript-eslint and eslint-plugin-svelte. `svelte-check` does the
+  typechecking. prek runs all of it.
+- **Deploy:** still Workers static assets. `wrangler.jsonc` gains a `build.command`
+  (`npm run build`), and `assets.directory` moves to `./dist`. `_headers` moves to
+  `public/` so Vite copies it into the build. The CSP stays `script-src 'self'`.
+
+## How the physics is validated
+
+- For each plant I draft **target figures** (event times, peaks, magnitudes), each with a
+  citation from the sources the site already lists. **Evan checks each one against the
+  primary source** before it becomes a test.
+- The v1 timeline tests stay as guardrails. None is loosened without Evan's approval.
+- If a deeper model contradicts the v1 behavior, that's escalated, not quietly fixed.
+
+## How the design is judged
+
+- **Style tile first.** Before the build-out, a style-tile page on the v2 branch's Workers
+  preview URL shows type, palette, grid, gauges, controls and one plant (TMI) fully
+  redrawn. Evan approves or redirects it. The other four plants and the full UI are built
+  only after approval.
+
+## Release
+
+- **One long-lived `v2` branch** holds design, UI and physics together. Workers Builds gives
+  it a stable preview URL. It merges to `main` once, as a whole, after the full suite, an
+  independent review, and Evan's sign-off.
+- Work inside v2 still lands through PRs into `v2`, each with an independent review.
+
+## Done means
+
+- Vitest, ESLint and svelte-check pass on `v2`.
+- Every physics target Evan signed off is a passing test.
+- Evan has approved the style tile, and has reviewed the finished design on the preview URL.
+- All four UI features work on desktop and phone widths.
+- After merging to main: the custom domain serves v2 with the same security headers.

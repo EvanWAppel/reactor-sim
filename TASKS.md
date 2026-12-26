@@ -39,3 +39,40 @@ Any test that reveals behavior which looks historically wrong → **escalate to 
 ## G4 — Portfolio link
 
 - [x] **T-P01** Add reactor-sim to evanappel.me (enki repo, its own branch + PR).
+
+---
+
+# v2 (see PRD "v2"). All work lands in the long-lived `v2` branch.
+
+## G5 — Port to Vite + TypeScript + Svelte (linear)
+
+- [ ] **T-V01** Scaffold Vite + TS + Svelte 5 + Vitest + ESLint (ts, svelte) + svelte-check, with prek updated. `wrangler.jsonc` gets `build.command` and `assets.directory: ./dist`. `_headers` moves to `public/`.
+- [ ] **T-V02** Port `models`, `content` and `engine` to typed TS modules, behavior-identical. The 59 v1 tests are ported to Vitest first and must pass unchanged in substance.
+- [ ] **T-V03** Port the current UI to Svelte at visual parity (old look), so redesign and features build on a working app. Page smoke tests are ported.
+- [ ] **T-V04** Check the `v2` Workers preview URL serves the port with the security headers (curl).
+
+## G6 — Design gate (needs Evan's approval)
+
+- [ ] **T-D01** Style tile on the preview URL: type, palette (light + dark), grid, gauges, controls, TMI fully redrawn.
+- [ ] **T-D02** *Evan approves or redirects the style tile.* Blocks G8 and G9.
+
+## G7 — Deeper physics (targets need Evan's sign-off; models fan out once targets are signed)
+
+- [ ] **T-P10** Draft cited target figures for all five plants. *Evan verifies each against the primary source.*
+- [ ] **T-P11** Chernobyl 1-D core · **T-P12** TMI pressurizer/loops/core · **T-P13** Fukushima drywell/wetwell + units 1–3 · **T-P14** Windscale per-channel · **T-P15** SL-1 voids + slug. *Five independent tasks: fan out in worktrees.*
+
+## G8 — Redraw the remaining plants (after T-D02; fan out)
+
+- [ ] **T-D03** Chernobyl · **T-D04** Fukushima · **T-D05** Windscale · **T-D06** SL-1
+
+## G9 — UI features (after T-D02)
+
+- [ ] **T-U01** Phone layout · **T-U02** Shareable run links · **T-U03** Side-by-side compare · **T-U04** Annotated timeline
+
+## G10 — Ship v2
+
+- [ ] **T-S10** Full suite, independent review of `main..v2`, Evan reviews the preview URL, merge `v2` → `main`, curl-verify production.
+
+## Backlog
+
+- [ ] New plants: Kyshtym, Saint-Laurent, Lucens, Fermi 1, Davis-Besse.
