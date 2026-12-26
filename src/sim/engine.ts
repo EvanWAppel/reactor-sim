@@ -103,9 +103,12 @@ export class Run {
 
   touch() { if (this.kind === 'key') this.took = 'key'; if (this.i < this.script.length || this.ramps.length) { this.script = []; this.ramps = []; if (this.kind !== 'key') this.took = 'replay'; this.end = Math.max(this.end, this.s.t) * 1.3; } }
 
-  clock() {
-    const c = this.m.start + this.s.t, d = Math.floor(c / 86400), x = c % 86400, p = (v: number) => String(Math.floor(v)).padStart(2, '0');
-    let o = `${p(x / 3600)}:${p(x % 3600 / 60)}`; if (this.m.rate(this.s) < 200) o += ':' + p(x % 60);
+  /** Wall-clock time on the plant's clock at sim second t (default: now). Seconds show when the
+   *  sim runs slowly enough to read them, judged by the state as it is now but at time t. */
+  clock(t = this.s.t) {
+    const at = t === this.s.t ? this.s : { ...this.s, t };
+    const c = this.m.start + t, d = Math.floor(c / 86400), x = c % 86400, p = (v: number) => String(Math.floor(v)).padStart(2, '0');
+    let o = `${p(x / 3600)}:${p(x % 3600 / 60)}`; if (this.m.rate(at) < 200) o += ':' + p(x % 60);
     if (this.id === 'sl1') o += (x % 1).toFixed(3).slice(1);
     return (this.r.day ? this.r.day[Math.min(d, this.r.day.length - 1)] + ' ' : '') + o;
   }

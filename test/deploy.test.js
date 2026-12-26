@@ -21,15 +21,20 @@ test('PR builds can run `wrangler preview`, which needs a previews block (empty 
   assert.deepEqual(cfg.previews, {});
 });
 
-test('vite build produces the whole site, _headers included, with the page untouched', async () => {
+test('vite build produces the whole site, _headers included, with the v1 styles untouched', async () => {
   const out = mkdtempSync(join(tmpdir(), 'reactor-sim-build-'));
   onTestFinished(() => rmSync(out, { recursive: true, force: true }));
   await build({ logLevel: 'silent', build: { outDir: out, emptyOutDir: true } });
-  // While v1 lives in public/, the built page must be byte-identical to the source page.
-  // (Vite's CSS minifier would otherwise rewrite light-dark() and media-query syntax.)
-  assert.equal(readFileSync(join(out, 'index.html'), 'utf8'), readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
-  for (const f of ['index.html', '_headers', 'favicon.svg', 'models.js', 'content.js', 'plants.js', 'engine.js', 'app.js'])
-    assert.ok(existsSync(join(out, f)), `dist/${f}`);
+  for (const f of ['index.html', '_headers', 'favicon.svg']) assert.ok(existsSync(join(out, f)), `dist/${f}`);
   const html = readFileSync(join(out, 'index.html'), 'utf8');
-  for (const s of ['models.js', 'content.js', 'plants.js', 'engine.js', 'app.js']) assert.ok(html.includes(`src="${s}"`) || html.includes(`src="/${s}"`), `index.html still loads ${s}`);
+  const js = [...html.matchAll(/<script type="module" crossorigin src="\/(assets\/[\w.-]+\.js)"><\/script>/g)].map(m => m[1]);
+  const css = [...html.matchAll(/<link rel="stylesheet" crossorigin href="\/(assets\/[\w.-]+\.css)">/g)].map(m => m[1]);
+  assert.equal(js.length, 1, 'one bundled module script');
+  assert.equal(css.length, 1, 'one bundled stylesheet');
+  assert.ok(existsSync(join(out, js[0])) && existsSync(join(out, css[0])));
+  assert.doesNotMatch(html, /<script>|<script [^>]*>[^<]+<\/script>| on[a-z]+="/, 'no inline script for the CSP to block');
+  // Vite's CSS minifier would rewrite light-dark() and media-query syntax; the v1 rules must arrive as written.
+  const rules = readFileSync(new URL('../src/app.css', import.meta.url), 'utf8').split('*/\n').slice(1).join('*/\n').trim();
+  assert.ok(readFileSync(join(out, css[0]), 'utf8').includes(rules), 'app.css reaches dist/ verbatim');
+  for (const f of ['models.js', 'content.js', 'plants.js', 'engine.js', 'app.js']) assert.ok(!existsSync(join(out, f)), `v1 ${f} no longer ships`);
 });

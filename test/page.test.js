@@ -1,39 +1,16 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { play, loadSim, PLANT_IDS } from './sim.js';
 
 const site = f => new URL(f === 'index.html' ? '../index.html' : `../public/${f}`, import.meta.url);
-const html = readFileSync(site('index.html'), 'utf8'), app = readFileSync(site('app.js'), 'utf8');
+const html = readFileSync(site('index.html'), 'utf8');
 
-test('index.html loads every script, in dependency order, and each file exists', () => {
-  const srcs = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(srcs, ['models.js', 'content.js', 'plants.js', 'engine.js', 'app.js']);
-  for (const s of srcs) assert.ok(existsSync(site(s)), s);
+test('index.html loads only the Svelte entry module, which exists', () => {
+  const srcs = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(srcs, ['/src/main.ts']);
+  assert.match(html, /<script type="module" src="\/src\/main.ts"><\/script>/);
+  assert.ok(existsSync(new URL('../src/main.ts', import.meta.url)));
 });
-
-test("every element the app looks up by id exists in index.html", () => {
-  const ids = new Set([...app.matchAll(/\$\('([\w-]+)'\)/g)].map(m => m[1]));
-  const missing = [...ids].filter(id => !html.includes(`id="${id}"`));
-  assert.deepEqual(missing, []);
-});
-
-// An element stand-in that accepts any property or call, so draw() can run without a DOM.
-const stub = () => new Proxy(function () {}, {
-  get: (t, k) => k === 'children' ? [] : k === Symbol.iterator ? [][Symbol.iterator] : k === Symbol.toPrimitive ? () => 0 : (t[k] ??= stub()),
-  set: (t, k, v) => { t[k] = v; return true; }, apply: () => stub(),
-});
-
-for (const id of PLANT_IDS) {
-  test(`${id}: draw() only touches ids its svg defines, through a whole replay`, () => {
-    const { PLANTS } = loadSim(), svg = PLANTS[id].svg(), asked = new Set();
-    const q = k => { asked.add(k); return svg.includes(`id="${k}"`) ? stub() : null; };
-    let n = 0;
-    play(id, 'replay', { each: r => { if (n++ % 50 === 0) PLANTS[id].draw(q, r.s, r.L, r.F, 0.016); } });
-    const missing = [...asked].filter(k => !svg.includes(`id="${k}"`));
-    assert.deepEqual(missing, []);
-  });
-}
 
 test('link previews: description, Open Graph, canonical, favicon', () => {
   for (const tag of ['name="description"', 'property="og:title"', 'property="og:description"', 'property="og:type"',

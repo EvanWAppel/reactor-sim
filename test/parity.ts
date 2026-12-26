@@ -1,5 +1,5 @@
 // Holds the TypeScript port to the v1 scripts: both run the same plant in lockstep and every
-// tick's full state must match exactly. Temporary: goes away with public/*.js in T-V03.
+// tick's full state must match exactly. Kept until G7 changes the physics on purpose.
 import assert from 'node:assert/strict';
 import { loadSim } from './sim.js';
 import { Run } from '../src/sim/engine';
